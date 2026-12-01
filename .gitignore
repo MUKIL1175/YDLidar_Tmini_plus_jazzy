@@ -1,16 +1,6 @@
-# macOS
 .DS_Store
-
-# Python
 __pycache__/
-*.py[cod]
 *.pyc
-
-# ROS 2 build files
 build/
 install/
 log/
-
-# IDE
-.vscode/
-.idea/
