@@ -224,9 +224,10 @@ int main(int argc, char *argv[]) {
       auto scan_msg = std::make_shared<sensor_msgs::msg::LaserScan>();
       auto pc_msg = std::make_shared<sensor_msgs::msg::PointCloud>();
 
-      // Timestamping: fallback to ROS clock now() if scan.stamp is 0 to avoid TF/RViz drop
+      // Timestamping: keep consistent clock type with node clock (RCL_ROS_TIME)
       if (scan.stamp != 0) {
-        scan_msg->header.stamp = rclcpp::Time(static_cast<int64_t>(scan.stamp));
+        scan_msg->header.stamp = rclcpp::Time(
+          static_cast<int64_t>(scan.stamp), node->get_clock()->get_clock_type());
       } else {
         scan_msg->header.stamp = node->get_clock()->now();
       }
@@ -281,7 +282,8 @@ int main(int argc, char *argv[]) {
         pc_pub->publish(*pc_msg);
       }
     } else {
-      RCLCPP_ERROR(node->get_logger(), "Failed to get scan");
+      RCLCPP_ERROR_THROTTLE(
+        node->get_logger(), *node->get_clock(), 2000, "Failed to get scan");
     }
 
     if (!rclcpp::ok()) {
@@ -292,9 +294,11 @@ int main(int argc, char *argv[]) {
   }
 
   RCLCPP_INFO(node->get_logger(), "[YDLIDAR INFO] Now YDLIDAR is stopping .......");
-  laser.turnOff();
+  // disconnecting() already calls stop() before closing the port; avoid duplicate stop() delay
   laser.disconnecting();
-  rclcpp::shutdown();
+  if (rclcpp::ok()) {
+    rclcpp::shutdown();
+  }
 
   return 0;
 }

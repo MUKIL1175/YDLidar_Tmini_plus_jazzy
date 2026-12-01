@@ -1,10 +1,10 @@
 ydlidar_ros2_driver_node:
   ros__parameters:
-    port: /dev/ttyUSB0
+    port: /dev/ttyUSB0        # or /dev/ydlidar after running startup/initenv.sh
     frame_id: laser_frame
     ignore_array: ""
     baudrate: 230400
-    lidar_type: 1
+    lidar_type: 1             # 1 = TYPE_TRIANGLE (verified for Tmini Plus Model 151 in YDLidar-SDK)
     device_type: 0
     intensity: true
     intensity_bit: 8
@@ -12,7 +12,7 @@ ydlidar_ros2_driver_node:
     frequency: 10.0
     sample_rate: 4
     abnormal_check_count: 4
-    fixed_resolution: true
+    fixed_resolution: false   # node already bins onto fixed angle grid; avoids 434 > 430 truncation warn
     reversion: true
     inverted: true
     auto_reconnect: true
@@ -21,5 +21,5 @@ ydlidar_ros2_driver_node:
     angle_min: -180.0
     range_max: 12.0
     range_min: 0.03
-    invalid_range_is_inf: false
+    invalid_range_is_inf: true # inf marks max-range rays as free space for SLAM Toolbox / Nav2
     debug: false
